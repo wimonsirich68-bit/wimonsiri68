@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบสารบรรณอิเล็กทรอนิกส์ (e-Saraban) - Royal Blue Civic Design</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        display: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#091529',
+                            900: '#0f2342',
+                            800: '#16325c',
+                        },
+                        royal: {
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+        }
+        h1, h2, h3, h4, .font-prompt {
+            font-family: 'Prompt', sans-serif;
+        }
+        .official-paper {
+            font-family: 'Sarabun', serif;
+            background: #ffffff;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .sidebar-item-active {
+            background: linear-gradient(90deg, rgba(37, 99, 235, 0.25) 0%, rgba(29, 78, 216, 0.05) 100%);
+            border-left: 4px solid #3b82f6;
+            color: #ffffff;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased overflow-x-hidden">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Main Layout Wrapper -->
+    <div class="flex h-screen overflow-hidden bg-[#f8fafc]">
+
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden backdrop-blur-xs transition-opacity"></div>
+
+        <!-- 1. SIDEBAR -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-[#0f2342] text-slate-300 flex flex-col transition-transform duration-300 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-0 shadow-xl">
+            <!-- Brand Header -->
+            <div class="flex items-center justify-between px-6 py-5 border-b border-slate-700/60">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2563eb] to-[#1d4ed8] flex items-center justify-center text-white shadow-lg shadow-blue-500/30">
+                        <i data-lucide="file-check-2" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <span class="font-prompt font-bold text-white text-lg tracking-wide block leading-tight">e-Saraban</span>
+                        <span class="text-[11px] text-blue-300 font-medium tracking-wider uppercase">Civic Digital Office</span>
+                    </div>
+                </div>
+                <button onclick="toggleMobileSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Menu -->
+            <div class="flex-1 overflow-y-auto py-5 px-3 space-y-1.5">
+                <div class="px-3 pb-2 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">เมนูหลักระบบงานสารบรรณ</div>
+
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn sidebar-item-active w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition-all hover:bg-white/5 hover:text-white">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5 text-blue-400"></i>
+                        <span>Dashboard & Inbox</span>
+                    </div>
+                    <span id="badge-pending-count" class="bg-rose-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">4</span>
+                </button>
+
+                <button onclick="switchTab('registry')" id="nav-registry" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 transition-all hover:bg-white/5 hover:text-white">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="folder-search" class="w-5 h-5 text-slate-400"></i>
+                        <span>ทะเบียนรับ-ส่งและสืบค้น</span>
+                    </div>
+                </button>
+
+                <button onclick="switchTab('detail')" id="nav-detail" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 transition-all hover:bg-white/5 hover:text-white">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="pen-tool" class="w-5 h-5 text-slate-400"></i>
+                        <span>รายละเอียด & ลงนาม</span>
+                    </div>
+                    <span id="dot-detail-alert" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                </button>
+
+                <button onclick="switchTab('create')" id="nav-create" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 transition-all hover:bg-white/5 hover:text-white">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="file-plus-2" class="w-5 h-5 text-slate-400"></i>
+                        <span>ลงทะเบียนออกเลข & สร้างร่าง</span>
+                    </div>
+                </button>
+
+                <div class="pt-5 pb-2 px-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">เครื่องมือเพิ่มเติม</div>
+                <button onclick="showToast('เชื่อมต่อฐานข้อมูลคลังเอกสารกลางปีงบประมาณ 2569 เรียบร้อย', 'info')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-white/5 hover:text-white transition-all">
+                    <i data-lucide="archive" class="w-5 h-5"></i>
+                    <span>คลังจัดเก็บเอกสาร (Archive)</span>
+                </button>
+                <button onclick="showToast('ใบรับรองอิเล็กทรอนิกส์ (NRCA) สถานะ: ใช้งานได้ปกติ', 'success')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-white/5 hover:text-white transition-all">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    <span>ตรวจสอบลายเซ็นดิจิทัล</span>
+                </button>
+            </div>
+
+            <!-- User Profile Footer -->
+            <div class="p-4 border-t border-slate-700/60 bg-[#0b1b34]">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-400 flex items-center justify-center text-white font-prompt font-bold text-sm shadow-inner">
+                        สม
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-semibold text-white truncate">นายสมชาย รักราชการ</p>
+                        <p class="text-xs text-blue-300 truncate">ผู้อำนวยการกองยุทธศาสตร์ฯ</p>
+                    </div>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0b1b34]" title="ออนไลน์"></span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+            <!-- TOP HEADER BAR -->
+            <header class="bg-white border-b border-slate-200/80 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4 sticky top-0 z-20">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                    <div>
+                        <div class="flex items-center gap-2 text-xs text-slate-500">
+                            <span>สำนักบริหารกลาง</span>
+                            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                            <span id="breadcrumb-current" class="text-blue-600 font-semibold">Dashboard & Inbox เอกสารเข้า</span>
+                        </div>
+                        <h2 id="page-title" class="text-lg sm:text-xl font-bold text-slate-900 font-prompt leading-snug">ภาพรวมงานสารบรรณและหนังสือเข้า</h2>
+                    </div>
+                </div>
+
+                <!-- Right Header Actions -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="hidden md:flex items-center bg-slate-100 rounded-xl px-3 py-1.5 border border-slate-200 focus-within:border-blue-500 focus-within:bg-white transition-all">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 mr-2"></i>
+                        <input type="text" id="global-search" onkeyup="handleGlobalSearch(event)" placeholder="ค้นหาเลขที่หนังสือ, เรื่อง..." class="bg-transparent text-sm focus:outline-none w-48 lg:w-64">
+                    </div>
+                    <button onclick="switchTab('create')" class="bg-royal-600 hover:bg-royal-700 text-white px-3.5 py-2 rounded-xl text-sm font-medium flex items-center gap-2 shadow-sm transition-all cursor-pointer">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">ออกเลขหนังสือใหม่</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- DYNAMIC VIEWPORT -->
+            <main class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+
+                <!-- ========================================== -->
+                <!-- TAB 1: DASHBOARD & INBOX                   -->
+                <!-- ========================================== -->
+                <section id="view-dashboard" class="space-y-6">
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">รอดำเนินการ / รอลงนาม</p>
+                                <p id="kpi-pending" class="text-2xl font-bold text-slate-900 font-prompt mt-1">4 <span class="text-sm font-normal text-slate-500">ฉบับ</span></p>
+                                <span class="inline-flex items-center gap-1 text-xs text-rose-600 font-medium mt-1">
+                                    <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> ด่วนที่สุด 2 ฉบับ
+                                </span>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                                <i data-lucide="clock" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">หนังสือรับเข้าวันนี้</p>
+                                <p id="kpi-inbox" class="text-2xl font-bold text-slate-900 font-prompt mt-1">18 <span class="text-sm font-normal text-slate-500">ฉบับ</span></p>
+                                <span class="inline-flex items-center gap-1 text-xs text-emerald-600 font-medium mt-1">
+                                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i> รับผ่าน e-CMS 100%
+                                </span>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                                <i data-lucide="inbox" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">ลงนามแล้ว (เดือนนี้)</p>
+                                <p id="kpi-signed" class="text-2xl font-bold text-slate-900 font-prompt mt-1">142 <span class="text-sm font-normal text-slate-500">ฉบับ</span></p>
+                                <span class="inline-flex items-center gap-1 text-xs text-blue-600 font-medium mt-1">
+                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> เฉลี่ย 2.4 ชม./ฉบับ
+                                </span>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                <i data-lucide="file-signature" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">หนังสือส่งออกทั้งหมด</p>
+                                <p id="kpi-sent" class="text-2xl font-bold text-slate-900 font-prompt mt-1">89 <span class="text-sm font-normal text-slate-500">ฉบับ</span></p>
+                                <span class="inline-flex items-center gap-1 text-xs text-slate-500 font-medium mt-1">
+                                    <i data-lucide="send" class="w-3.5 h-3.5"></i> ล่าสุด อด 0017.2/ว 412
+                                </span>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                <i data-lucide="send" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Inbox Table Card -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                        <div class="p-5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900 font-prompt">กล่องหนังสือเข้าและรออนุมัติ (Action Required)</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">คลิกที่รายการหนังสือเพื่อเปิดอ่านรายละเอียด เกษียนหนังสือ หรือลงนามอิเล็กทรอนิกส์</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="filterDashboard('all')" class="dash-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-royal-600 text-white">ทั้งหมด</button>
+                                <button onclick="filterDashboard('pending')" class="dash-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">รอลงนาม</button>
+                                <button onclick="filterDashboard('urgent')" class="dash-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">ชั้นความเร็ว: ด่วน</button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50/80 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                        <th class="py-3.5 px-4">ชั้นความเร็ว</th>
+                                        <th class="py-3.5 px-4">เลขที่หนังสือ / เลขรับ</th>
+                                        <th class="py-3.5 px-4">เรื่อง</th>
+                                        <th class="py-3.5 px-4">จากหน่วยงาน</th>
+                                        <th class="py-3.5 px-4">วันที่รับ</th>
+                                        <th class="py-3.5 px-4">สถานะ</th>
+                                        <th class="py-3.5 px-4 text-right">ดำเนินการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-table-body" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Rendered by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TAB 2: REGISTRY & SEARCH (ทะเบียนรับ-ส่ง)  -->
+                <!-- ========================================== -->
+                <section id="view-registry" class="hidden space-y-6">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900 font-prompt">สืบค้นทะเบียนหนังสือรับ - หนังสือส่ง</h3>
+                                <p class="text-xs text-slate-500">ค้นหาและกรองข้อมูลตามประเภททะเบียน ชั้นความเร็ว หรือคำสำคัญในชื่อเรื่อง</p>
+                            </div>
+                            <div class="flex bg-slate-100 p-1 rounded-xl self-start">
+                                <button onclick="setRegistryType('all')" id="reg-type-all" class="reg-type-btn px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-royal-700 shadow-xs">ทั้งหมด</button>
+                                <button onclick="setRegistryType('in')" id="reg-type-in" class="reg-type-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600">ทะเบียนรับ</button>
+                                <button onclick="setRegistryType('out')" id="reg-type-out" class="reg-type-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600">ทะเบียนส่ง</button>
+                            </div>
+                        </div>
+
+                        <!-- Filter Controls -->
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                            <div class="md:col-span-2 relative">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                                <input type="text" id="reg-search-input" onkeyup="renderRegistryTable()" placeholder="ระบุเลขที่หนังสือ, ชื่อเรื่อง หรือส่วนราชการ..." class="w-full pl-10 pr-4 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <select id="reg-urgency-filter" onchange="renderRegistryTable()" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 bg-white">
+                                    <option value="all">ชั้นความเร็ว: ทั้งหมด</option>
+                                    <option value="ด่วนที่สุด">ด่วนที่สุด</option>
+                                    <option value="ด่วนมาก">ด่วนมาก</option>
+                                    <option value="ด่วน">ด่วน</option>
+                                    <option value="ปกติ">ปกติ</option>
+                                </select>
+                            </div>
+                            <div>
+                                <select id="reg-status-filter" onchange="renderRegistryTable()" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 bg-white">
+                                    <option value="all">สถานะ: ทั้งหมด</option>
+                                    <option value="รอลงนาม">รอลงนาม</option>
+                                    <option value="ลงนามแล้ว">ลงนามแล้ว</option>
+                                    <option value="ส่งออกแล้ว">ส่งออกแล้ว</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Registry Table -->
+                        <div class="overflow-x-auto pt-2">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-y border-slate-200 text-xs font-semibold text-slate-500 uppercase">
+                                        <th class="py-3 px-4">ประเภท</th>
+                                        <th class="py-3 px-4">เลขทะเบียน</th>
+                                        <th class="py-3 px-4">ที่หนังสือ</th>
+                                        <th class="py-3 px-4">เรื่อง</th>
+                                        <th class="py-3 px-4">หน่วยงานต้นเรื่อง/ปลายทาง</th>
+                                        <th class="py-3 px-4">สถานะ</th>
+                                        <th class="py-3 px-4 text-right">ดูเอกสาร</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="registry-table-body" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Rendered by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TAB 3: DOCUMENT DETAIL & E-SIGNATURE       -->
+                <!-- ========================================== -->
+                <section id="view-detail" class="hidden">
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                        <!-- Left: Official Document Preview (7 cols) -->
+                        <div class="xl:col-span-7 space-y-4">
+                            <div class="flex items-center justify-between bg-white px-4 py-3 rounded-xl border border-slate-200">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 text-xs font-bold">ต้นฉบับอิเล็กทรอนิกส์ (PDF/A)</span>
+                                    <span id="doc-view-urgency" class="px-2.5 py-1 rounded-md bg-rose-100 text-rose-700 text-xs font-bold">ด่วนที่สุด</span>
+                                </div>
+                                <button onclick="window.print()" class="text-slate-600 hover:text-royal-600 text-xs font-semibold flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-slate-100">
+                                    <i data-lucide="printer" class="w-4 h-4"></i> พิมพ์เอกสาร
+                                </button>
+                            </div>
+
+                            <!-- Simulated Thai Official Document (A4 Paper Style) -->
+                            <div class="official-paper p-8 sm:p-12 rounded-xl min-h-[720px] relative text-slate-900 leading-relaxed">
+                                <!-- Top Stamp -->
+                                <div class="flex justify-between items-start mb-6">
+                                    <div class="text-xs text-slate-500 border border-slate-300 px-3 py-1.5 rounded">
+                                        <div>เลขรับที่: <span id="paper-reg-no" class="font-bold text-slate-800">1045/2569</span></div>
+                                        <div>วันที่: <span id="paper-date">11 ธันวาคม 2569</span></div>
+                                    </div>
+                                    <div class="text-right">
+                                        <span id="paper-urgency-stamp" class="text-rose-600 font-bold text-lg tracking-wider border-2 border-rose-600 px-3 py-0.5 rounded-xs uppercase">ด่วนที่สุด</span>
+                                    </div>
+                                </div>
+
+                                <!-- Emblem / Garuda Placeholder -->
+                                <div class="flex flex-col items-center justify-center my-4">
+                                    <div class="w-16 h-16 rounded-full bg-slate-100 border border-slate-300 flex items-center justify-center text-slate-700 mb-2">
+                                        <i data-lucide="landmark" class="w-8 h-8"></i>
+                                    </div>
+                                    <h4 class="font-bold text-xl tracking-wide">บันทึกข้อความ</h4>
+                                </div>
+
+                                <!-- Memo Header Fields -->
+                                <div class="space-y-2 text-[15px] border-b border-slate-300 pb-4 mb-6">
+                                    <div class="flex gap-2">
+                                        <span class="font-bold min-w-[90px]">ส่วนราชการ</span>
+                                        <span id="paper-from">สำนักงานจังหวัดอุดรธานี กลุ่มงานยุทธศาสตร์และข้อมูลเพื่อการพัฒนาจังหวัด</span>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        <div class="flex gap-2">
+                                            <span class="font-bold min-w-[90px]">ที่</span>
+                                            <span id="paper-doc-no">อด 0017.2/ว 418</span>
+                                        </div>
+                                        <div class="flex gap-2">
+                                            <span class="font-bold min-w-[50px]">วันที่</span>
+                                            <span id="paper-doc-date">11 ธันวาคม 2569</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <span class="font-bold min-w-[90px]">เรื่อง</span>
+                                        <span id="paper-subject" class="font-semibold">ขออนุมัติแผนปฏิบัติการดิจิทัลและระบบสารบรรณอิเล็กทรอนิกส์ ประจำปีงบประมาณ พ.ศ. 2570</span>
+                                    </div>
+                                </div>
+
+                                <!-- Body Content -->
+                                <div id="paper-body" class="space-y-4 text-[15px] indent-8 text-justify">
+                                    <p>เรียน ผู้อำนวยการกองยุทธศาสตร์และแผนงาน</p>
+                                    <p>ตามที่สำนักงานปลัดกระทรวงได้กำหนดนโยบายยกระดับการให้บริการภาครัฐสู่ระบบราชการ 4.0 โดยมุ่งเน้นการลดใช้กระดาษ (Paperless Office) และเพิ่มประสิทธิภาพการรับ-ส่งหนังสือราชการผ่านระบบสารบรรณอิเล็กทรอนิกส์ให้มีความรวดเร็ว ปลอดภัย และตรวจสอบได้ นั้น</p>
+                                    <p>ในการนี้ กลุ่มงานยุทธศาสตร์ฯ ได้จัดทำรายละเอียดแผนปฏิบัติการและงบประมาณโครงการพัฒนาระบบสารบรรณอิเล็กทรอนิกส์ ประจำปีงบประมาณ พ.ศ. 2570 เรียบร้อยแล้ว จึงเรียนมาเพื่อโปรดพิจารณาอนุมัติในหลักการและลงนามในเอกสารแนบท้ายต่อไป</p>
+                                </div>
+
+                                <!-- Signature Block (Updates Dynamically when Signed) -->
+                                <div class="mt-14 flex justify-end">
+                                    <div class="w-72 text-center space-y-1">
+                                        <div id="signature-box" class="min-h-[76px] flex flex-col items-center justify-center border border-dashed border-slate-300 rounded-lg p-2 bg-slate-50/60">
+                                            <span class="text-xs text-slate-400 italic">[ พื้นที่สำหรับประทับลายมือชื่ออิเล็กทรอนิกส์ ]</span>
+                                        </div>
+                                        <p class="font-semibold text-[15px] pt-1">(นายสมชาย รักราชการ)</p>
+                                        <p class="text-sm text-slate-600">ผู้อำนวยการกองยุทธศาสตร์และแผนงาน</p>
+                                        <p id="signature-timestamp" class="text-[11px] text-emerald-700 font-medium hidden"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Workflow & E-Signature Panel (5 cols) -->
+                        <div class="xl:col-span-5 space-y-5">
+                            <!-- Action Card -->
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-base font-bold text-slate-900 font-prompt flex items-center gap-2">
+                                        <i data-lucide="pen-tool" class="w-5 h-5 text-royal-600"></i>
+                                        เกษียนหนังสือ & ลงนามดิจิทัล
+                                    </h3>
+                                    <span id="detail-status-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">รอลงนาม</span>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">คำสั่งการ / ข้อความเกษียนหนังสือ</label>
+                                    <div class="flex flex-wrap gap-1.5 mb-2">
+                                        <button type="button" onclick="setQuickNote('อนุมัติตามเสนอ ดำเนินการตามระเบียบฯ')" class="text-xs bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 px-2.5 py-1 rounded-lg transition-colors">+ อนุมัติตามเสนอ</button>
+                                        <button type="button" onclick="setQuickNote('ทราบ มอบกลุ่มงานยุทธศาสตร์ฯ ดำเนินการ')" class="text-xs bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 px-2.5 py-1 rounded-lg transition-colors">+ ทราบ/มอบหมาย</button>
+                                        <button type="button" onclick="setQuickNote('เห็นชอบ ให้นำเสนอผู้ว่าราชการจังหวัดพิจารณา')" class="text-xs bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 px-2.5 py-1 rounded-lg transition-colors">+ เห็นชอบ/นำเสนอ</button>
+                                    </div>
+                                    <textarea id="endorsement-note" rows="3" class="w-full p-3 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500" placeholder="ระบุความเห็นหรือคำสั่งการ...">อนุมัติตามเสนอ ให้ดำเนินการจัดซื้อจัดจ้างตามระเบียบราชการอย่างเคร่งครัด</textarea>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">รหัส PIN ยืนยันตัวตน (CA Digital ID)</label>
+                                    <input type="password" id="sign-pin" value="123456" maxlength="6" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 tracking-widest" placeholder="กรอก PIN 6 หลัก">
+                                    <p class="text-[11px] text-slate-400 mt-1">* ค่าเริ่มต้นสำหรับทดสอบระบบ: 123456</p>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3 pt-2">
+                                    <button onclick="signCurrentDocument()" id="btn-sign-doc" class="col-span-2 bg-royal-600 hover:bg-royal-700 text-white py-2.5 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer">
+                                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                                        ลงนามอิเล็กทรอนิกส์ (Sign & Approve)
+                                    </button>
+                                    <button onclick="showToast('ส่งเรื่องกลับไปยังผู้ร่างเพื่อแก้ไขรายละเอียดแล้ว', 'warning')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+                                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> ส่งกลับแก้ไข
+                                    </button>
+                                    <button onclick="switchTab('dashboard')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+                                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> กลับหน้าหลัก
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Routing Timeline -->
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+                                <h4 class="text-sm font-bold text-slate-900 font-prompt mb-4">เส้นทางเดินหนังสือ (Document Tracking)</h4>
+                                <ol id="doc-timeline" class="relative border-l-2 border-blue-200 ml-3 space-y-5 text-sm">
+                                    <li class="ml-5">
+                                        <span class="absolute -left-2.5 flex items-center justify-center w-5 h-5 bg-emerald-500 rounded-full ring-4 ring-white text-white">
+                                            <i data-lucide="check" class="w-3 h-3"></i>
+                                        </span>
+                                        <p class="font-semibold text-slate-800">ออกเลขหนังสือและส่งเข้าระบบ</p>
+                                        <p class="text-xs text-slate-500">นางสาววิไลพร ใจดี (เจ้าหน้าที่ธุรการ) • 11 ธ.ค. 2569 09:15 น.</p>
+                                    </li>
+                                    <li class="ml-5">
+                                        <span class="absolute -left-2.5 flex items-center justify-center w-5 h-5 bg-emerald-500 rounded-full ring-4 ring-white text-white">
+                                            <i data-lucide="check" class="w-3 h-3"></i>
+                                        </span>
+                                        <p class="font-semibold text-slate-800">กลั่นกรองและเสนอความเห็น</p>
+                                        <p class="text-xs text-slate-500">นายเกรียงไกร มั่นคง (หัวหน้ากลุ่มงาน) • 11 ธ.ค. 2569 10:30 น.</p>
+                                    </li>
+                                    <li id="timeline-step-final" class="ml-5">
+                                        <span class="absolute -left-2.5 flex items-center justify-center w-5 h-5 bg-amber-400 rounded-full ring-4 ring-white text-white">
+                                            <i data-lucide="clock" class="w-3 h-3"></i>
+                                        </span>
+                                        <p class="font-semibold text-slate-800">รอพิจารณาลงนามอนุมัติ</p>
+                                        <p class="text-xs text-slate-500">นายสมชาย รักราชการ (ผู้อำนวยการกองยุทธศาสตร์ฯ)</p>
+                                    </li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TAB 4: CREATE & ISSUE DOCUMENT (ออกเลข)    -->
+                <!-- ========================================== -->
+                <section id="view-create" class="hidden max-w-4xl mx-auto">
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                        <div class="bg-[#0f2342] text-white px-6 py-4 flex items-center justify-between">
+                            <div>
+                                <h3 class="font-prompt font-bold text-base">ลงทะเบียนออกเลขหนังสือส่ง & สร้างร่างหนังสือราชการ</h3>
+                                <p class="text-xs text-blue-200">ระบบจะรันเลขทะเบียนส่งอัตโนมัติตามระเบียบงานสารบรรณ</p>
+                            </div>
+                            <span class="bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-semibold px-3 py-1 rounded-lg">ปีงบประมาณ 2570</span>
+                        </div>
+
+                        <form onsubmit="handleCreateDocument(event)" class="p-6 space-y-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">ประเภทหนังสือ</label>
+                                    <select id="create-type" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-blue-500">
+                                        <option value="หนังสือภายนอก">หนังสือภายนอก (ที่ อด 0017.2/...)</option>
+                                        <option value="บันทึกข้อความ">บันทึกข้อความ (หนังสือภายใน)</option>
+                                        <option value="หนังสือประทับตรา">หนังสือประทับตรา</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">ชั้นความเร็ว</label>
+                                    <select id="create-urgency" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-blue-500">
+                                        <option value="ปกติ">ปกติ</option>
+                                        <option value="ด่วน">ด่วน</option>
+                                        <option value="ด่วนมาก">ด่วนมาก</option>
+                                        <option value="ด่วนที่สุด">ด่วนที่สุด</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">เลขที่หนังสือ (อัตโนมัติ)</label>
+                                    <input type="text" id="create-doc-no" readonly class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 font-semibold text-royal-700">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">ถึง (หน่วยงานปลายทาง) <span class="text-rose-500">*</span></label>
+                                    <input type="text" id="create-to" required placeholder="เช่น นายอำเภอเมืองอุดรธานี / หัวหน้าส่วนราชการ" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">เจ้าของเรื่อง / กลุ่มงาน</label>
+                                    <input type="text" id="create-dept" value="กองยุทธศาสตร์และแผนงาน" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">เรื่อง <span class="text-rose-500">*</span></label>
+                                <input type="text" id="create-subject" required placeholder="ระบุชื่อเรื่องหนังสือราชการ..." class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">สาระสำคัญ / เนื้อหาหนังสือ <span class="text-rose-500">*</span></label>
+                                <textarea id="create-body" rows="5" required placeholder="พิมพ์เนื้อหาหนังสือราชการ (อ้างถึง, สิ่งที่ส่งมาด้วย, ข้อความ)..." class="w-full p-3.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500"></textarea>
+                            </div>
+
+                            <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+                                <button type="button" onclick="switchTab('dashboard')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">ยกเลิก</button>
+                                <button type="submit" class="bg-royal-600 hover:bg-royal-700 text-white px-6 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 shadow-sm cursor-pointer">
+                                    <i data-lucide="check-circle" class="w-4 h-4"></i>
+                                    ออกเลขและเสนอลงนาม
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT APPLICATION LOGIC -->
+    <script>
+        // 1. Initial Mock Database
+        let documents = [
+            {
+                id: 'DOC-001',
+                direction: 'in',
+                regNo: '1045/2569',
+                docNo: 'อด 0017.2/ว 418',
+                subject: 'ขออนุมัติแผนปฏิบัติการดิจิทัลและระบบสารบรรณอิเล็กทรอนิกส์ ประจำปีงบประมาณ พ.ศ. 2570',
+                agency: 'กลุ่มงานยุทธศาสตร์และข้อมูลฯ',
+                date: '11 ธ.ค. 2569',
+                urgency: 'ด่วนที่สุด',
+                status: 'รอลงนาม',
+                body: 'ตามที่สำนักงานปลัดกระทรวงได้กำหนดนโยบายยกระดับการให้บริการภาครัฐสู่ระบบราชการ 4.0 โดยมุ่งเน้นการลดใช้กระดาษ (Paperless Office) และเพิ่มประสิทธิภาพการรับ-ส่งหนังสือราชการผ่านระบบสารบรรณอิเล็กทรอนิกส์ให้มีความรวดเร็ว ปลอดภัย และตรวจสอบได้ นั้น\n\nในการนี้ กลุ่มงานยุทธศาสตร์ฯ ได้จัดทำรายละเอียดแผนปฏิบัติการและงบประมาณโครงการพัฒนาระบบสารบรรณอิเล็กทรอนิกส์ ประจำปีงบประมาณ พ.ศ. 2570 เรียบร้อยแล้ว จึงเรียนมาเพื่อโปรดพิจารณาอนุมัติในหลักการและลงนามในเอกสารแนบท้ายต่อไป',
+                endorsement: '',
+                signedAt: ''
+            },
+            {
+                id: 'DOC-002',
+                direction: 'in',
+                regNo: '1044/2569',
+                docNo: 'มท 0211.3/18920',
+                subject: 'แจ้งจัดสรรงบประมาณรายจ่ายประจำปี งบดำเนินงาน โครงการพัฒนาศักยภาพบุคลากรภาครัฐ',
+                agency: 'สำนักงานปลัดกระทรวงมหาดไทย',
+                date: '11 ธ.ค. 2569',
+                urgency: 'ด่วนมาก',
+                status: 'รอลงนาม',
+                body: 'ด้วยกระทรวงมหาดไทยได้พิจารณาอนุมัติจัดสรรงบประมาณรายจ่ายประจำปี เพื่อดำเนินโครงการพัฒนาศักยภาพบุคลากรด้านดิจิทัล ประจำไตรมาสที่ 2 ให้แก่หน่วยงานในสังกัด\n\nจึงเรียนมาเพื่อโปรดทราบ และมอบหมายเจ้าหน้าที่ที่เกี่ยวข้องดำเนินการเบิกจ่ายตามแผนปฏิบัติงานต่อไป',
+                endorsement: '',
+                signedAt: ''
+            },
+            {
+                id: 'DOC-003',
+                direction: 'in',
+                regNo: '1042/2569',
+                docNo: 'อด 0023.4/912',
+                subject: 'ขอเชิญเข้าร่วมประชุมคณะกรรมการขับเคลื่อนแผนพัฒนาจังหวัด ครั้งที่ 12/2569',
+                agency: 'สำนักงานส่งเสริมการปกครองท้องถิ่นจังหวัด',
+                date: '10 ธ.ค. 2569',
+                urgency: 'ด่วน',
+                status: 'รอลงนาม',
+                body: 'ด้วยจังหวัดกำหนดจัดประชุมคณะกรรมการขับเคลื่อนแผนพัฒนาจังหวัด ครั้งที่ 12/2569 ในวันพุธที่ 16 ธันวาคม 2569 เวลา 09.30 น. ณ ห้องประชุมพระยาศรีสุริยราชวรานุวัตร ชั้น 3 ศาลากลางจังหวัด\n\nในการนี้ จึงขอเรียนเชิญท่านเข้าร่วมประชุมตามวัน เวลา และสถานที่ดังกล่าว',
+                endorsement: '',
+                signedAt: ''
+            },
+            {
+                id: 'DOC-004',
+                direction: 'out',
+                regNo: 'ส.0419/2569',
+                docNo: 'อด 0017.2/419',
+                subject: 'ส่งแบบรายงานผลการดำเนินงานตามตัวชี้วัดคำรับรองการปฏิบัติราชการ รอบ 6 เดือน',
+                agency: 'สำนักงาน ก.พ.ร.',
+                date: '10 ธ.ค. 2569',
+                urgency: 'ปกติ',
+                status: 'รอลงนาม',
+                body: 'ตามหนังสือที่อ้างถึง สำนักงาน ก.พ.ร. ขอให้ส่วนราชการรายงานผลการดำเนินงานตามตัวชี้วัดคำรับรองการปฏิบัติราชการ ประจำปีงบประมาณ พ.ศ. 2569 รอบ 6 เดือน นั้น\n\nกองยุทธศาสตร์และแผนงาน ได้รวบรวมข้อมูลและตรวจสอบความถูกต้องเรียบร้อยแล้ว รายละเอียดปรากฏตามสิ่งที่ส่งมาด้วย',
+                endorsement: '',
+                signedAt: ''
+            },
+            {
+                id: 'DOC-005',
+                direction: 'out',
+                regNo: 'ส.0412/2569',
+                docNo: 'อด 0017.2/ว 412',
+                subject: 'ซักซ้อมแนวทางปฏิบัติในการใช้งานระบบสารบรรณอิเล็กทรอนิกส์ (e-Saraban)',
+                agency: 'ทุกส่วนราชการในสังกัด',
+                date: '09 ธ.ค. 2569',
+                urgency: 'ปกติ',
+                status: 'ลงนามแล้ว',
+                body: 'เพื่อให้การรับ-ส่งหนังสือราชการผ่านระบบอิเล็กทรอนิกส์เป็นไปด้วยความเรียบร้อยและเป็นมาตรฐานเดียวกัน จึงขอซักซ้อมแนวทางปฏิบัติในการลงทะเบียนรับ-ส่งและการลงลายมือชื่ออิเล็กทรอนิกส์',
+                endorsement: 'อนุมัติ เวียนแจ้งทุกส่วนราชการทราบและถือปฏิบัติ',
+                signedAt: '09 ธ.ค. 2569 14:22 น.'
+            }
+        ];
+
+        let currentDocId = 'DOC-001';
+        let dashboardFilter = 'all';
+        let registryTypeFilter = 'all';
+        let nextRunningNo = 420;
+
+        // 2. Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            updateNextDocNumber();
+            renderAll();
+        });
+
+        function renderAll() {
+            updateKPIs();
+            renderDashboardTable();
+            renderRegistryTable();
+            loadDocumentDetail(currentDocId);
+            lucide.createIcons();
+        }
+
+        // 3. Navigation & Tab Switching
+        function switchTab(tabName) {
+            const views = ['dashboard', 'registry', 'detail', 'create'];
+            const titles = {
+                dashboard: { bread: 'Dashboard & Inbox เอกสารเข้า', title: 'ภาพรวมงานสารบรรณและหนังสือเข้า' },
+                registry: { bread: 'ทะเบียนรับ-ส่งและสืบค้น', title: 'สมุดทะเบียนหนังสือรับ-ส่งอิเล็กทรอนิกส์' },
+                detail: { bread: 'รายละเอียด & ลงนาม', title: 'พิจารณาเกษียนหนังสือและลงนามดิจิทัล' },
+                create: { bread: 'ลงทะเบียนออกเลข & สร้างร่าง', title: 'ออกเลขทะเบียนส่งและสร้างร่างหนังสือ' }
+            };
+
+            views.forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+                const navBtn = document.getElementById(`nav-${v}`);
+                if (navBtn) {
+                    navBtn.classList.remove('sidebar-item-active', 'text-white');
+                    navBtn.classList.add('text-slate-300');
+                }
+            });
+
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const activeNav = document.getElementById(`nav-${tabName}`);
+            if (activeNav) {
+                activeNav.classList.add('sidebar-item-active', 'text-white');
+                activeNav.classList.remove('text-slate-300');
+            }
+
+            document.getElementById('breadcrumb-current').textContent = titles[tabName].bread;
+            document.getElementById('page-title').textContent = titles[tabName].title;
+
+            // Close mobile sidebar if open
+            const sidebar = document.getElementById('sidebar');
+            if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+                toggleMobileSidebar();
+            }
+
+            if (tabName === 'create') updateNextDocNumber();
+            lucide.createIcons();
+        }
+
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
+
+        // 4. Helper Badges
+        function getUrgencyBadge(urgency) {
+            const styles = {
+                'ด่วนที่สุด': 'bg-rose-100 text-rose-700 border-rose-200',
+                'ด่วนมาก': 'bg-orange-100 text-orange-700 border-orange-200',
+                'ด่วน': 'bg-amber-100 text-amber-800 border-amber-200',
+                'ปกติ': 'bg-slate-100 text-slate-600 border-slate-200'
+            };
+            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold border ${styles[urgency] || styles['ปกติ']}">${urgency}</span>`;
+        }
+
+        function getStatusBadge(status) {
+            if (status === 'ลงนามแล้ว' || status === 'ส่งออกแล้ว') {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>${status}</span>`;
+            }
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>${status}</span>`;
+        }
+
+        // 5. KPIs & Dashboard Rendering
+        function updateKPIs() {
+            const pendingCount = documents.filter(d => d.status === 'รอลงนาม').length;
+            const signedCount = 141 + documents.filter(d => d.status === 'ลงนามแล้ว').length;
+            const sentCount = 88 + documents.filter(d => d.direction === 'out').length;
+
+            document.getElementById('badge-pending-count').textContent = pendingCount;
+            document.getElementById('kpi-pending').innerHTML = `${pendingCount} <span class="text-sm font-normal text-slate-500">ฉบับ</span>`;
+            document.getElementById('kpi-signed').innerHTML = `${signedCount} <span class="text-sm font-normal text-slate-500">ฉบับ</span>`;
+            document.getElementById('kpi-sent').innerHTML = `${sentCount} <span class="text-sm font-normal text-slate-500">ฉบับ</span>`;
+
+            const alertDot = document.getElementById('dot-detail-alert');
+            if (pendingCount === 0) alertDot.classList.add('hidden');
+            else alertDot.classList.remove('hidden');
+        }
+
+        function filterDashboard(filterType) {
+            dashboardFilter = filterType;
+            document.querySelectorAll('.dash-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-royal-600', 'text-white');
+                btn.classList.add('bg-slate-100', 'text-slate-600');
+            });
+            event.target.classList.remove('bg-slate-100', 'text-slate-600');
+            event.target.classList.add('bg-royal-600', 'text-white');
+            renderDashboardTable();
+        }
+
+        function renderDashboardTable() {
+            const tbody = document.getElementById('dashboard-table-body');
+            let filtered = documents;
+
+            if (dashboardFilter === 'pending') {
+                filtered = documents.filter(d => d.status === 'รอลงนาม');
+            } else if (dashboardFilter === 'urgent') {
+                filtered = documents.filter(d => d.urgency.includes('ด่วน'));
+            }
+
+            tbody.innerHTML = filtered.map(doc => `
+                <tr onclick="openDocForSigning('${doc.id}')" class="hover:bg-blue-50/50 transition-colors cursor-pointer group">
+                    <td class="py-3.5 px-4 whitespace-nowrap">${getUrgencyBadge(doc.urgency)}</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        <div class="font-semibold text-slate-800">${doc.docNo}</div>
+                        <div class="text-xs text-slate-400">เลขทะเบียน: ${doc.regNo}</div>
+                    </td>
+                    <td class="py-3.5 px-4 max-w-md">
+                        <p class="font-medium text-slate-900 group-hover:text-royal-700 line-clamp-1">${doc.subject}</p>
+                    </td>
+                    <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">${doc.agency}</td>
+                    <td class="py-3.5 px-4 text-slate-500 text-xs whitespace-nowrap">${doc.date}</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap">${getStatusBadge(doc.status)}</td>
+                    <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                        <button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold ${doc.status === 'รอลงนาม' ? 'bg-royal-600 text-white hover:bg-royal-700' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                            <i data-lucide="${doc.status === 'รอลงนาม' ? 'pen-tool' : 'eye'}" class="w-3.5 h-3.5"></i>
+                            ${doc.status === 'รอลงนาม' ? 'ลงนาม' : 'เปิดดู'}
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // 6. Registry Table & Search
+        function setRegistryType(type) {
+            registryTypeFilter = type;
+            document.querySelectorAll('.reg-type-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-royal-700', 'shadow-xs', 'font-bold');
+                btn.classList.add('text-slate-600', 'font-semibold');
+            });
+            const activeBtn = document.getElementById(`reg-type-${type}`);
+            activeBtn.classList.add('bg-white', 'text-royal-700', 'shadow-xs', 'font-bold');
+            activeBtn.classList.remove('text-slate-600');
+            renderRegistryTable();
+        }
+
+        function handleGlobalSearch(e) {
+            if (e.key === 'Enter') {
+                const q = e.target.value;
+                document.getElementById('reg-search-input').value = q;
+                switchTab('registry');
+                renderRegistryTable();
+            }
+        }
+
+        function renderRegistryTable() {
+            const tbody = document.getElementById('registry-table-body');
+            const query = document.getElementById('reg-search-input').value.toLowerCase();
+            const urgency = document.getElementById('reg-urgency-filter').value;
+            const status = document.getElementById('reg-status-filter').value;
+
+            const filtered = documents.filter(doc => {
+                const matchType = registryTypeFilter === 'all' || doc.direction === registryTypeFilter;
+                const matchUrgency = urgency === 'all' || doc.urgency === urgency;
+                const matchStatus = status === 'all' || doc.status === status;
+                const matchQuery = !query ||
+                    doc.subject.toLowerCase().includes(query) ||
+                    doc.docNo.toLowerCase().includes(query) ||
+                    doc.regNo.toLowerCase().includes(query) ||
+                    doc.agency.toLowerCase().includes(query);
+                return matchType && matchUrgency && matchStatus && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">ไม่พบรายการหนังสือที่ตรงกับเงื่อนไขการค้นหา</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(doc => `
+                <tr onclick="openDocForSigning('${doc.id}')" class="hover:bg-slate-50 cursor-pointer">
+                    <td class="py-3 px-4 whitespace-nowrap">
+                        <span class="px-2 py-0.5 rounded text-xs font-bold ${doc.direction === 'in' ? 'bg-blue-50 text-blue-700' : 'bg-purple-50 text-purple-700'}">
+                            ${doc.direction === 'in' ? 'หนังสือรับ' : 'หนังสือส่ง'}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 font-semibold text-slate-700 whitespace-nowrap">${doc.regNo}</td>
+                    <td class="py-3 px-4 text-slate-700 whitespace-nowrap">${doc.docNo}</td>
+                    <td class="py-3 px-4 max-w-sm">
+                        <div class="flex items-center gap-2">
+                            ${doc.urgency !== 'ปกติ' ? `<span class="text-[11px] font-bold text-rose-600">[${doc.urgency}]</span>` : ''}
+                            <span class="text-slate-900 font-medium line-clamp-1">${doc.subject}</span>
+                        </div>
+                    </td>
+                    <td class="py-3 px-4 text-slate-600 text-xs">${doc.agency}</td>
+                    <td class="py-3 px-4 whitespace-nowrap">${getStatusBadge(doc.status)}</td>
+                    <td class="py-3 px-4 text-right">
+                        <button class="text-royal-600 hover:text-royal-800 font-semibold text-xs">รายละเอียด &rarr;</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // 7. Document Detail & Digital Signing
+        function openDocForSigning(docId) {
+            currentDocId = docId;
+            loadDocumentDetail(docId);
+            switchTab('detail');
+        }
+
+        function loadDocumentDetail(docId) {
+            const doc = documents.find(d => d.id === docId) || documents[0];
+            currentDocId = doc.id;
+
+            document.getElementById('doc-view-urgency').textContent = doc.urgency;
+            document.getElementById('paper-reg-no').textContent = doc.regNo;
+            document.getElementById('paper-date').textContent = doc.date;
+            document.getElementById('paper-doc-date').textContent = doc.date;
+            document.getElementById('paper-urgency-stamp').textContent = doc.urgency;
+            document.getElementById('paper-from').textContent = doc.agency;
+            document.getElementById('paper-doc-no').textContent = doc.docNo;
+            document.getElementById('paper-subject').textContent = doc.subject;
+
+            // Format paragraphs
+            const paragraphs = doc.body.split('\n\n').map(p => `<p>${p}</p>`).join('');
+            document.getElementById('paper-body').innerHTML = `<p>เรียน ผู้อำนวยการกองยุทธศาสตร์และแผนงาน</p>${paragraphs}`;
+
+            const statusBadge = document.getElementById('detail-status-badge');
+            const sigBox = document.getElementById('signature-box');
+            const sigTime = document.getElementById('signature-timestamp');
+            const btnSign = document.getElementById('btn-sign-doc');
+            const timelineFinal = document.getElementById('timeline-step-final');
+
+            if (doc.status === 'ลงนามแล้ว') {
+                statusBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700';
+                statusBadge.textContent = 'ลงนามอิเล็กทรอนิกส์แล้ว';
+
+                sigBox.className = 'min-h-[76px] flex flex-col items-center justify-center border-2 border-blue-600/40 rounded-lg p-2 bg-blue-50/40';
+                sigBox.innerHTML = `
+                    <div class="text-xs text-blue-800 font-semibold italic mb-1">"${doc.endorsement || 'อนุมัติตามเสนอ'}"</div>
+                    <div class="font-prompt font-bold text-blue-700 text-base tracking-wide">สมชาย รักราชการ</div>
+                    <div class="text-[10px] text-emerald-700 flex items-center gap-1"><i data-lucide="shield-check" class="w-3 h-3"></i> Digitally Signed (CA Verified)</div>
+                `;
+                sigTime.textContent = `ลงนามเมื่อ: ${doc.signedAt}`;
+                sigTime.classList.remove('hidden');
+
+                btnSign.disabled = true;
+                btnSign.classList.add('opacity-50', 'cursor-not-allowed');
+                btnSign.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i> ลงนามเรียบร้อยแล้ว`;
+
+                timelineFinal.innerHTML = `
+                    <span class="absolute -left-2.5 flex items-center justify-center w-5 h-5 bg-emerald-500 rounded-full ring-4 ring-white text-white">
+                        <i data-lucide="check" class="w-3 h-3"></i>
+                    </span>
+                    <p class="font-semibold text-emerald-700">ลงนามอนุมัติเรียบร้อยแล้ว</p>
+                    <p class="text-xs text-slate-500">นายสมชาย รักราชการ • ${doc.signedAt}</p>
+                `;
+            } else {
+                statusBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+                statusBadge.textContent = 'รอลงนาม';
+
+                sigBox.className = 'min-h-[76px] flex flex-col items-center justify-center border border-dashed border-slate-300 rounded-lg p-2 bg-slate-50/60';
+                sigBox.innerHTML = `<span class="text-xs text-slate-400 italic">[ พื้นที่สำหรับประทับลายมือชื่ออิเล็กทรอนิกส์ ]</span>`;
+                sigTime.classList.add('hidden');
+
+                btnSign.disabled = false;
+                btnSign.classList.remove('opacity-50', 'cursor-not-allowed');
+                btnSign.innerHTML = `<i data-lucide="shield-check" class="w-4 h-4"></i> ลงนามอิเล็กทรอนิกส์ (Sign & Approve)`;
+
+                timelineFinal.innerHTML = `
+                    <span class="absolute -left-2.5 flex items-center justify-center w-5 h-5 bg-amber-400 rounded-full ring-4 ring-white text-white">
+                        <i data-lucide="clock" class="w-3 h-3"></i>
+                    </span>
+                    <p class="font-semibold text-slate-800">รอพิจารณาลงนามอนุมัติ</p>
+                    <p class="text-xs text-slate-500">นายสมชาย รักราชการ (ผู้อำนวยการกองยุทธศาสตร์ฯ)</p>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        function setQuickNote(text) {
+            document.getElementById('endorsement-note').value = text;
+        }
+
+        function signCurrentDocument() {
+            const pin = document.getElementById('sign-pin').value.trim();
+            if (pin.length < 4) {
+                showToast('กรุณากรอกรหัส PIN 6 หลักให้ถูกต้องเพื่อยืนยันลายเซ็นดิจิทัล', 'error');
+                return;
+            }
+
+            const docIndex = documents.findIndex(d => d.id === currentDocId);
+            if (docIndex === -1) return;
+
+            const note = document.getElementById('endorsement-note').value.trim() || 'อนุมัติตามเสนอ';
+            const now = new Date();
+            const timeStr = `11 ธ.ค. 2569 ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} น.`;
+
+            documents[docIndex].status = 'ลงนามแล้ว';
+            documents[docIndex].endorsement = note;
+            documents[docIndex].signedAt = timeStr;
+
+            renderAll();
+            showToast(`ลงนามดิจิทัลในหนังสือ ${documents[docIndex].docNo} เรียบร้อยแล้ว`, 'success');
+        }
+
+        // 8. Create New Document
+        function updateNextDocNumber() {
+            document.getElementById('create-doc-no').value = `อด 0017.2/${nextRunningNo}`;
+        }
+
+        function handleCreateDocument(e) {
+            e.preventDefault();
+            const urgency = document.getElementById('create-urgency').value;
+            const docNo = document.getElementById('create-doc-no').value;
+            const toAgency = document.getElementById('create-to').value;
+            const subject = document.getElementById('create-subject').value;
+            const body = document.getElementById('create-body').value;
+
+            const newDoc = {
+                id: `DOC-00${documents.length + 1}`,
+                direction: 'out',
+                regNo: `ส.0${nextRunningNo}/2569`,
+                docNo: docNo,
+                subject: subject,
+                agency: toAgency,
+                date: '11 ธ.ค. 2569',
+                urgency: urgency,
+                status: 'รอลงนาม',
+                body: body,
+                endorsement: '',
+                signedAt: ''
+            };
+
+            documents.unshift(newDoc);
+            nextRunningNo++;
+            e.target.reset();
+            updateNextDocNumber();
+
+            currentDocId = newDoc.id;
+            renderAll();
+            switchTab('detail');
+            showToast(`ออกเลขหนังสือ ${docNo} เรียบร้อย พร้อมเสนอลงนาม`, 'success');
+        }
+
+        // 9. Toast Notification System
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-500 text-white',
+                info: 'bg-[#0f2342] text-white'
+            };
+            const icons = {
+                success: 'check-circle-2',
+                error: 'alert-octagon',
+                warning: 'alert-triangle',
+                info: 'info'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `toast-enter pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg text-sm font-medium ${colors[type]}`;
+            toast.innerHTML = `
+                <i data-lucide="${icons[type]}" class="w-5 h-5 shrink-0"></i>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>

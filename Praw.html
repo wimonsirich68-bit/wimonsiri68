@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WIMON STUDIO | Minimalist Fashion Boutique</title>
+    <!-- ฟอนต์ภาษาไทยและอังกฤษสไตล์หรูหรา -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- ไอคอนจาก Boxicons -->
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <style>
+        :root {
+            --bg-main: #FAF8F5;
+            --bg-card: #FFFFFF;
+            --text-dark: #1E1D1B;
+            --text-muted: #78736C;
+            --accent: #9E7B56;
+            --accent-hover: #7D5F3F;
+            --border-light: #EAE5DF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Prompt', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* แถบประกาศโปรโมชันด้านบนสุด */
+        .top-bar {
+            background-color: var(--text-dark);
+            color: #F4EFEA;
+            text-align: center;
+            font-size: 0.8rem;
+            padding: 8px 15px;
+            letter-spacing: 0.5px;
+        }
+
+        /* แถบเมนูนำทางแบบโปร่งแสง */
+        header {
+            background-color: rgba(250, 248, 245, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-light);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.85rem;
+            font-weight: 600;
+            letter-spacing: 3px;
+            color: var(--text-dark);
+            text-decoration: none;
+        }
+
+        nav {
+            display: flex;
+            gap: 30px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+            font-weight: 400;
+            position: relative;
+            padding-bottom: 4px;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 1.5px;
+            bottom: 0;
+            left: 0;
+            background-color: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .cart-btn {
+            background: transparent;
+            border: 1px solid var(--text-dark);
+            color: var(--text-dark);
+            padding: 8px 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .cart-btn:hover {
+            background: var(--text-dark);
+            color: #fff;
+        }
+
+        .cart-badge {
+            background-color: var(--accent);
+            color: #fff;
+            font-size: 0.75rem;
+            padding: 1px 7px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        /* แบนเนอร์หลัก (Hero Section) */
+        .hero {
+            position: relative;
+            height: 82vh;
+            min-height: 520px;
+            background: linear-gradient(to right, rgba(20, 18, 16, 0.65), rgba(20, 18, 16, 0.2)),
+                        url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1600&q=85') center/cover no-repeat;
+            display: flex;
+            align-items: center;
+            padding: 0 8%;
+            color: #fff;
+        }
+
+        .hero-content {
+            max-width: 620px;
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero-subtitle {
+            font-size: 0.85rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #E5D5C3;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .hero h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 4rem;
+            line-height: 1.1;
+            font-weight: 500;
+            margin-bottom: 18px;
+        }
+
+        .hero p {
+            font-size: 1.05rem;
+            font-weight: 300;
+            color: #F0ECE6;
+            margin-bottom: 32px;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background-color: #fff;
+            color: var(--text-dark);
+            padding: 14px 34px;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        /* แถบจุดเด่นบริการ */
+        .features-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            padding: 35px 8%;
+            background-color: #F3EFEA;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .feature-item i {
+            font-size: 1.8rem;
+            color: var(--accent);
+        }
+
+        .feature-item h4 {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .feature-item p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* ส่วนแสดงสินค้า */
+        .container {
+            max-width: 1260px;
+            margin: 70px auto;
+            padding: 0 24px;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .section-header span {
+            font-size: 0.8rem;
+            letter-spacing: 2.5px;
+            color: var(--accent);
+            text-transform: uppercase;
+        }
+
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.6rem;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        /* ปุ่มกรองหมวดหมู่ */
+        .filter-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 45px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 9px 24px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-card);
+            color: var(--text-muted);
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--text-dark);
+            color: #fff;
+            border-color: var(--text-dark);
+        }
+
+        /* ตารางการ์ดสินค้า */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 32px;
+        }
+
+        .product-card {
+            background: var(--bg-card);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border-light);
+            transition: all 0.35s ease;
+            position: relative;
+        }
+
+        .product-card:hover {
+            box-shadow: 0 15px 35px rgba(30, 29, 27, 0.08);
+            transform: translateY(-6px);
+        }
+
+        .badge-tag {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            background-color: var(--text-dark);
+            color: #fff;
+            font-size: 0.72rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+            letter-spacing: 1px;
+            z-index: 2;
+        }
+
+        .badge-tag.best {
+            background-color: var(--accent);
+        }
+
+        .img-wrapper {
+            width: 100%;
+            height: 360px;
+            overflow: hidden;
+            position: relative;
+            background-color: #EFECE6;
+        }
+
+        .product-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .product-card:hover .product-img {
+            transform: scale(1.07);
+        }
+
+        .product-info {
+            padding: 20px;
+        }
+
+        .product-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .product-category {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .product-price {
+            font-size: 1.05rem;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .product-title {
+            font-size: 1.05rem;
+            font-weight: 500;
+            margin-bottom: 14px;
+            color: var(--text-dark);
+        }
+
+        /* ตัวเลือกไซส์ */
+        .size-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .size-btn {
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--border-light);
+            background: transparent;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .size-btn.selected {
+            background-color: var(--text-dark);
+            color: #fff;
+            border-color: var(--text-dark);
+        }
+
+        .add-to-cart {
+            width: 100%;
+            padding: 11px;
+            background: var(--text-dark);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.3s;
+        }
+
+        .add-to-cart:hover {
+            background: var(--accent);
+        }
+
+        /* แถบตะกร้าสินค้าแบบเลื่อนด้านข้าง (Slide-over Drawer) */
+        .cart-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(3px);
+            z-index: 200;
+        }
+
+        .cart-drawer {
+            position: fixed;
+            top: 0;
+            right: -420px;
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            background: var(--bg-card);
+            z-index: 201;
+            display: flex;
+            flex-direction: column;
+            transition: right 0.35s ease;
+            box-shadow: -10px 0 30px rgba(0,0,0,0.1);
+        }
+
+        .cart-drawer.open {
+            right: 0;
+        }
+
+        .drawer-header {
+            padding: 22px 25px;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .drawer-header h3 {
+            font-size: 1.15rem;
+            font-weight: 500;
+        }
+
+        .close-btn {
+            font-size: 1.6rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .drawer-body {
+            flex: 1;
+            padding: 20px 25px;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-light);
+            align-items: center;
+        }
+
+        .cart-item img {
+            width: 65px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        .cart-item-details {
+            flex: 1;
+        }
+
+        .cart-item-title {
+            font-size: 0.92rem;
+            font-weight: 500;
+        }
+
+        .cart-item-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin: 3px 0;
+        }
+
+        .remove-btn {
+            color: #C94A4A;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        .drawer-footer {
+            padding: 22px 25px;
+            border-top: 1px solid var(--border-light);
+            background: var(--bg-main);
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 13px;
+            background: var(--text-dark);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .checkout-btn:hover {
+            background: var(--accent);
+        }
+
+        /* การแจ้งเตือนแบบ Toast */
+        .toast {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: var(--text-dark);
+            color: #fff;
+            padding: 14px 22px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.35s ease;
+            z-index: 300;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* ส่วนท้ายเว็บ */
+        footer {
+            background: #1A1917;
+            color: #B8B2A8;
+            padding: 60px 8% 30px;
+            margin-top: 80px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 40px;
+            padding-bottom: 40px;
+            border-bottom: 1px solid #2E2C29;
+        }
+
+        .footer-brand h2 {
+            font-family: 'Cormorant Garamond', serif;
+            color: #fff;
+            letter-spacing: 3px;
+            margin-bottom: 12px;
+        }
+
+        .footer-col h4 {
+            color: #fff;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .footer-col p, .footer-col a {
+            display: block;
+            color: #9E988E;
+            text-decoration: none;
+            font-size: 0.88rem;
+            margin-bottom: 8px;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 25px;
+            font-size: 0.85rem;
+            color: #78736C;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            nav { display: none; }
+            .hero h1 { font-size: 2.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- แถบโปรโมชันด้านบน -->
+    <div class="top-bar">
+        ส่งฟรีทั่วประเทศ เมื่อช้อปครบ 1,000 บาท | คอลเลกชันใหม่ 2026 เปิดให้สั่งซื้อแล้ววันนี้
+    </div>
+
+    <!-- แถบเมนูนำทาง -->
+    <header>
+        <a href="#" class="logo">WIMON STUDIO</a>
+        <nav>
+            <a href="#home">หน้าแรก</a>
+            <a href="#products">คอลเลกชัน</a>
+            <a href="#about">เกี่ยวกับเรา</a>
+            <a href="#contact">ติดต่อเรา</a>
+        </nav>
+        <div class="header-actions">
+            <button class="cart-btn" onclick="openCart()">
+                <i class='bx bx-shopping-bag'></i>
+                <span>ตะกร้า</span>
+                <span class="cart-badge" id="cart-count">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- แบนเนอร์หลัก -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <span class="hero-subtitle">Autumn / Winter 2026</span>
+            <h1>Effortless Elegance for Every Day</h1>
+            <p>สัมผัสความเรียบหรูเหนือกาลเวลา กับเสื้อผ้าคัตติ้งประณีตและเนื้อผ้าธรรมชาติที่ออกแบบมาเพื่อความสบายในทุกการเคลื่อนไหว</p>
+            <a href="#products" class="btn-primary">
+                เลือกชมคอลเลกชัน <i class='bx bx-right-arrow-alt'></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- แถบจุดเด่นร้าน -->
+    <section class="features-bar" id="about">
+        <div class="feature-item">
+            <i class='bx bx-package'></i>
+            <div>
+                <h4>จัดส่งรวดเร็ว</h4>
+                <p>จัดส่งสินค้าภายใน 1-2 วันทำการ</p>
+            </div>
+        </div>
+        <div class="feature-item">
+            <i class='bx bx-refresh'></i>
+            <div>
+                <h4>เปลี่ยนไซส์ได้ฟรี</h4>
+                <p>ภายใน 7 วันหลังได้รับสินค้า</p>
+            </div>
+        </div>
+        <div class="feature-item">
+            <i class='bx bx-leaf'></i>
+            <div>
+                <h4>เนื้อผ้าพรีเมียม</h4>
+                <p>คัดสรรเส้นใยธรรมชาติ ระบายอากาศดี</p>
+            </div>
+        </div>
+        <div class="feature-item">
+            <i class='bx bx-shield-quarter'></i>
+            <div>
+                <h4>ชำระเงินปลอดภัย</h4>
+                <p>รองรับการโอนและบัตรเครดิตทุกธนาคาร</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ส่วนแสดงสินค้า -->
+    <section class="container" id="products">
+        <div class="section-header">
+            <span>Curated Pieces</span>
+            <h2 class="section-title">คอลเลกชันแนะนำ</h2>
+        </div>
+        
+        <!-- ปุ่มกรองหมวดหมู่ -->
+        <div class="filter-buttons">
+            <button class="filter-btn active" onclick="filterProducts('all', this)">ทั้งหมด (6)</button>
+            <button class="filter-btn" onclick="filterProducts('shirt', this)">เสื้อเชิ้ต & เสื้อยืด</button>
+            <button class="filter-btn" onclick="filterProducts('dress', this)">เดรส</button>
+            <button class="filter-btn" onclick="filterProducts('pants', this)">กางเกง</button>
+        </div>
+
+        <div class="product-grid" id="product-list">
+            <!-- แสดงรายการสินค้าผ่าน JS -->
+        </div>
+    </section>
+
+    <!-- แถบตะกร้าสินค้าด้านข้าง -->
+    <div class="cart-overlay" id="cart-overlay" onclick="closeCart()"></div>
+    <div class="cart-drawer" id="cart-drawer">
+        <div class="drawer-header">
+            <h3>ตะกร้าสินค้าของคุณ</h3>
+            <button class="close-btn" onclick="closeCart()"><i class='bx bx-x'></i></button>
+        </div>
+        <div class="drawer-body" id="cart-items">
+            <!-- รายการในตะกร้า -->
+        </div>
+        <div class="drawer-footer">
+            <div class="total-row">
+                <span>ยอดรวมสุทธิ</span>
+                <span id="total-price">฿0</span>
+            </div>
+            <button class="checkout-btn" onclick="checkout()">ดำเนินการสั่งซื้อ</button>
+        </div>
+    </div>
+
+    <!-- กล่องข้อความแจ้งเตือน Toast -->
+    <div class="toast" id="toast">
+        <i class='bx bx-check-circle' style="color: #6EE7B7; font-size: 1.2rem;"></i>
+        <span id="toast-msg">เพิ่มสินค้าลงตะกร้าแล้ว</span>
+    </div>
+
+    <!-- ส่วนท้ายเว็บ -->
+    <footer id="contact">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <h2>WIMON STUDIO</h2>
+                <p>แบรนด์เสื้อผ้าสไตล์มินิมอลที่เน้นความเรียบง่าย ดูดี และสวมใส่ได้จริงในทุกโอกาส</p>
+            </div>
+            <div class="footer-col">
+                <h4>หมวดหมู่สินค้า</h4>
+                <a href="#products">คอลเลกชันใหม่ 2026</a>
+                <a href="#products">เสื้อเชิ้ตลินิน</a>
+                <a href="#products">เดรสออกงาน</a>
+                <a href="#products">กางเกงทรงสวย</a>
+            </div>
+            <div class="footer-col">
+                <h4>บริการลูกค้า</h4>
+                <a href="#">ตารางเทียบไซส์ (Size Guide)</a>
+                <a href="#">นโยบายการเปลี่ยนคืนสินค้า</a>
+                <a href="#">วิธีการดูแลรักษาเนื้อผ้า</a>
+            </div>
+            <div class="footer-col">
+                <h4>ติดต่อเรา</h4>
+                <p>Line Official: @wimonstudio</p>
+                <p>Instagram: @wimonstudio.official</p>
+                <p>เปิดทำการทุกวัน: 09:00 - 20:00 น.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 WIMON STUDIO. จัดทำโดย นางสาววิมลสิริ แช่มช้อย | โปรเจคเดี่ยว กลางภาค DT 307</p>
+        </div>
+    </footer>
+
+    <script>
+        const products = [
+            {
+                id: 1,
+                name: "Pure Linen Oversized Shirt",
+                category: "shirt",
+                categoryName: "เสื้อเชิ้ต",
+                price: 690,
+                badge: "BEST SELLER",
+                badgeType: "best",
+                img: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=700&q=85"
+            },
+            {
+                id: 2,
+                name: "Flora Midi Summer Dress",
+                category: "dress",
+                categoryName: "เดรส",
+                price: 890,
+                badge: "NEW",
+                badgeType: "new",
+                img: "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=700&q=85"
+            },
+            {
+                id: 3,
+                name: "Tailored Beige Straight Trousers",
+                category: "pants",
+                categoryName: "กางเกง",
+                price: 750,
+                badge: "BEST SELLER",
+                badgeType: "best",
+                img: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=700&q=85"
+            },
+            {
+                id: 4,
+                name: "Essential Cotton Tee - Cream",
+                category: "shirt",
+                categoryName: "เสื้อยืด",
+                price: 390,
+                badge: "",
+                badgeType: "",
+                img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=85"
+            },
+            {
+                id: 5,
+                name: "Silk Satin Evening Slip Dress",
+                category: "dress",
+                categoryName: "เดรส",
+                price: 1390,
+                badge: "NEW",
+                badgeType: "new",
+                img: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=700&q=85"
+            },
+            {
+                id: 6,
+                name: "Classic Vintage Straight Denim",
+                category: "pants",
+                categoryName: "กางเกง",
+                price: 950,
+                badge: "",
+                badgeType: "",
+                img: "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=700&q=85"
+            }
+        ];
+
+        let cart = [];
+        let selectedSizes = { 1: 'M', 2: 'M', 3: 'M', 4: 'M', 5: 'M', 6: 'M' };
+
+        function displayProducts(filter = 'all') {
+            const productList = document.getElementById('product-list');
+            productList.innerHTML = '';
+
+            const filtered = filter === 'all' 
+                ? products 
+                : products.filter(p => p.category === filter);
+
+            filtered.forEach(product => {
+                const badgeHTML = product.badge 
+                    ? `<span class="badge-tag ${product.badgeType}">${product.badge}</span>` 
+                    : '';
+
+                productList.innerHTML += `
+                    <div class="product-card">
+                        ${badgeHTML}
+                        <div class="img-wrapper">
+                            <img src="${product.img}" alt="${product.name}" class="product-img">
+                        </div>
+                        <div class="product-info">
+                            <div class="product-meta">
+                                <span class="product-category">${product.categoryName}</span>
+                                <span class="product-price">฿${product.price.toLocaleString()}</span>
+                            </div>
+                            <h3 class="product-title">${product.name}</h3>
+                            <div class="size-selector" id="sizes-${product.id}">
+                                ${['S', 'M', 'L'].map(size => `
+                                    <button class="size-btn ${selectedSizes[product.id] === size ? 'selected' : ''}" 
+                                            onclick="selectSize(${product.id}, '${size}', this)">${size}</button>
+                                `).join('')}
+                            </div>
+                            <button class="add-to-cart" onclick="addToCart(${product.id})">
+                                <i class='bx bx-plus'></i> เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function selectSize(productId, size, btn) {
+            selectedSizes[productId] = size;
+            const container = document.getElementById(`sizes-${productId}`);
+            container.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+        }
+
+        function filterProducts(category, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            displayProducts(category);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        function addToCart(id) {
+            const item = products.find(p => p.id === id);
+            const size = selectedSizes[id];
+            cart.push({ ...item, size });
+            updateCartUI();
+            showToast(`เพิ่ม "${item.name}" (ไซส์ ${size}) ลงตะกร้าแล้ว`);
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            document.getElementById('cart-count').innerText = cart.length;
+            const cartItems = document.getElementById('cart-items');
+            const totalPrice = document.getElementById('total-price');
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = `
+                    <div style="text-align:center; padding: 60px 20px; color: var(--text-muted);">
+                        <i class='bx bx-shopping-bag' style="font-size: 3rem; margin-bottom: 10px; opacity: 0.4;"></i>
+                        <p>ยังไม่มีสินค้าในตะกร้าของคุณ</p>
+                    </div>`;
+                totalPrice.innerText = '฿0';
+                return;
+            }
+
+            let total = 0;
+            cartItems.innerHTML = '';
+            cart.forEach((item, index) => {
+                total += item.price;
+                cartItems.innerHTML += `
+                    <div class="cart-item">
+                        <img src="${item.img}" alt="${item.name}">
+                        <div class="cart-item-details">
+                            <div class="cart-item-title">${item.name}</div>
+                            <div class="cart-item-meta">ไซส์: ${item.size} | ฿${item.price.toLocaleString()}</div>
+                        </div>
+                        <button class="remove-btn" onclick="removeFromCart(${index})" title="ลบสินค้า">
+                            <i class='bx bx-trash'></i>
+                        </button>
+                    </div>
+                `;
+            });
+
+            totalPrice.innerText = '฿' + total.toLocaleString();
+        }
+
+        function openCart() {
+            document.getElementById('cart-overlay').style.display = 'block';
+            setTimeout(() => document.getElementById('cart-drawer').classList.add('open'), 10);
+        }
+
+        function closeCart() {
+            document.getElementById('cart-drawer').classList.remove('open');
+            setTimeout(() => document.getElementById('cart-overlay').style.display = 'none', 300);
+        }
+
+        function checkout() {
+            if (cart.length === 0) {
+                showToast('กรุณาเลือกสินค้าก่อนดำเนินการสั่งซื้อ');
+                return;
+            }
+            showToast('สั่งซื้อสำเร็จ! ขอบคุณที่ช้อปกับ WIMON STUDIO');
+            cart = [];
+            updateCartUI();
+            closeCart();
+        }
+
+        // เริ่มต้นทำงาน
+        displayProducts();
+        updateCartUI();
+    </script>
+</body>
+</html>
